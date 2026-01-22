@@ -1,0 +1,13 @@
+package br.com.smartsight.smartflow;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class SmartflowApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(SmartflowApplication.class, args);
+	}
+
+}
