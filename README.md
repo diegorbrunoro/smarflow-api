@@ -2,7 +2,7 @@
 
 API REST para controle de lançamentos financeiros (**receitas e despesas**), desenvolvida em **Java 17** com **Spring Boot**, com documentação automática via **Swagger (OpenAPI)**.
 
-Este projeto foi criado com foco em **aprendizado prático de backend**, seguindo boas práticas iniciais como organização em camadas, validação de entrada, tratamento de erros e evolução incremental para **portfólio profissional**.
+Este projeto foi criado com foco em **aprendizado prático de backend**, aplicando boas práticas iniciais como organização em camadas, validação de entrada, tratamento de erros, uso de DTOs e evolução incremental para **portfólio profissional**.
 
 ---
 
@@ -18,7 +18,7 @@ Este projeto foi criado com foco em **aprendizado prático de backend**, seguind
   * Saldo
 * Validação de entrada com **Bean Validation**
 * Tratamento global de erros de validação (HTTP 400 padronizado)
-* Uso de **DTO no POST** para desacoplar contrato da API do modelo interno
+* Uso de **DTOs de entrada e saída** para desacoplar o contrato da API do modelo interno
 * Documentação interativa com Swagger
 
 ---
@@ -28,16 +28,16 @@ Este projeto foi criado com foco em **aprendizado prático de backend**, seguind
 O projeto segue uma organização simples e didática em camadas:
 
 * **controller**  
-  Camada responsável pelos endpoints REST e contratos da API (DTOs)
-
-* **service**  
-  Contém a lógica de negócio e manipulação dos dados
-
-* **model**  
-  Entidades de domínio e enums
+  Responsável pelos endpoints REST e orquestração das requisições
 
 * **controller.dto**  
-  Objetos de transferência de dados (DTOs) usados como contrato da API
+  Objetos de transferência de dados (DTOs) que definem o contrato de entrada e saída da API
+
+* **service**  
+  Contém a lógica de negócio e regras de processamento
+
+* **model**  
+  Entidades de domínio e enums internos da aplicação
 
 * **controller.ApiExceptionHandler**  
   Handler global para tratamento de erros de validação
@@ -54,6 +54,17 @@ Payload (DTO de entrada):
 
 ```json
 {
+  "type": "EXPENSE",
+  "description": "Nubank",
+  "amount": 1354.27
+}
+```
+
+Resposta (DTO de saída):
+
+```json
+{
+  "id": "a3c9b8b2-9e2f-4c33-9f2b-0a5a8c7b1c12",
   "type": "EXPENSE",
   "description": "Nubank",
   "amount": 1354.27
@@ -203,21 +214,21 @@ mvnw.cmd spring-boot:run
 ## Observações
 
 * Os dados são armazenados **em memória** (sem banco de dados nesta versão).
-* O projeto está sendo desenvolvido de forma incremental, com commits pequenos e bem definidos.
+* O projeto é evoluído de forma incremental, com commits pequenos e bem definidos.
 * O foco principal é aprendizado prático e construção de um portfólio sólido em backend Java.
 
 ---
 
 ## Próximos passos planejados
 
-* Introdução de DTOs também para response
+* Aplicar DTOs de saída também nos endpoints de listagem e atualização
 * Tratamento de erros de recurso não encontrado (HTTP 404)
+* Criação de **camada de testes automatizados** (JUnit e MockMvc)
 * Persistência com banco de dados (JPA)
 * Paginação e ordenação de resultados
-* Testes automatizados (JUnit / MockMvc)
 
 ---
 
 ### Próximo passo imediato (desenvolvimento)
 
-👉 Introduzir **DTO de saída (`TransactionResponse`)**, completando a separação entre contrato da API e modelo de domínio.
+👉 Implementar **testes automatizados** para os principais endpoints (`POST` e `GET`), garantindo estabilidade e regressão controlada.
