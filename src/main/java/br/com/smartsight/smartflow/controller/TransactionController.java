@@ -9,7 +9,6 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 public class TransactionController {
@@ -51,12 +50,12 @@ public class TransactionController {
     }
 
     @DeleteMapping("/transactions/{id}")
-    public void delete(@PathVariable String id) {
-        service.deleteById(UUID.fromString(id));
+    public void delete(@PathVariable Long id) {
+        service.deleteById(id);
     }
 
     @PutMapping("/transactions/{id}")
-    public Transaction update(@PathVariable String id, @Valid @RequestBody Transaction transaction) {
-        return service.update(UUID.fromString(id), transaction);
+    public Transaction update(@PathVariable Long id, @Valid @RequestBody Transaction transaction) {
+        return service.update(id, transaction);
     }
 }

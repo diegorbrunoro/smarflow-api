@@ -3,29 +3,28 @@ package br.com.smartsight.smartflow.controller.dto;
 import br.com.smartsight.smartflow.model.TransactionType;
 
 import java.math.BigDecimal;
-import java.util.UUID;
 
 public class TransactionResponse {
 
-    private UUID id;
+    private Long id;
     private TransactionType type;
     private String description;
     private BigDecimal amount;
 
     public TransactionResponse() {}
 
-    public TransactionResponse(UUID id, TransactionType type, String description, BigDecimal amount) {
+    public TransactionResponse(Long id, TransactionType type, String description, BigDecimal amount) {
         this.id = id;
         this.type = type;
         this.description = description;
         this.amount = amount;
     }
 
-    public UUID getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(UUID id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

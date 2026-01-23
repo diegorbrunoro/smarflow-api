@@ -1,34 +1,42 @@
 package br.com.smartsight.smartflow.service;
 
-import br.com.smartsight.smartflow.model.Transaction;
-import org.springframework.stereotype.Service;
 import br.com.smartsight.smartflow.model.Summary;
+import br.com.smartsight.smartflow.model.Transaction;
 import br.com.smartsight.smartflow.model.TransactionType;
+import br.com.smartsight.smartflow.repository.TransactionRepository;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-
-
-import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 public class TransactionService {
 
-    private final List<Transaction> transactions = new ArrayList<>();
+    private final TransactionRepository repository;
+
+    public TransactionService(TransactionRepository repository) {
+        this.repository = repository;
+    }
 
     public Transaction add(Transaction transaction) {
-        transaction.setId(UUID.randomUUID());
-        transactions.add(transaction);
-        return transaction;
+        // Como agora é JPA, o ID é gerado automaticamente.
+        // Garantimos uma data padrão para não salvar nulo.
+        if (transaction.getDate() == null) {
+            transaction.setDate(LocalDate.now());
+        }
+        return repository.save(transaction);
     }
 
     public List<Transaction> list() {
-        return transactions;
+        return repository.findAll();
     }
+
     public Summary summary() {
         BigDecimal income = BigDecimal.ZERO;
         BigDecimal expense = BigDecimal.ZERO;
+
+        List<Transaction> transactions = repository.findAll();
 
         for (Transaction t : transactions) {
             if (t.getType() == TransactionType.INCOME) {
@@ -46,21 +54,28 @@ public class TransactionService {
         return s;
     }
 
-    public boolean deleteById(UUID id) {
-        return transactions.removeIf(t -> t.getId().equals(id));
-    }
-
-    public Transaction update(UUID id, Transaction updated) {
-        for (Transaction t : transactions) {
-            if (t.getId().equals(id)) {
-                t.setDescription(updated.getDescription());
-                t.setAmount(updated.getAmount());
-                t.setType(updated.getType());
-                return t;
-            }
+    public boolean deleteById(Long id) {
+        if (!repository.existsById(id)) {
+            return false;
         }
-        return null;
+        repository.deleteById(id);
+        return true;
     }
 
+    public Transaction update(Long id, Transaction updated) {
+        return repository.findById(id)
+                .map(existing -> {
+                    existing.setDescription(updated.getDescription());
+                    existing.setAmount(updated.getAmount());
+                    existing.setType(updated.getType());
 
+                    // Se você não mandar date no update, mantemos a que já estava.
+                    if (updated.getDate() != null) {
+                        existing.setDate(updated.getDate());
+                    }
+
+                    return repository.save(existing);
+                })
+                .orElse(null);
+    }
 }
