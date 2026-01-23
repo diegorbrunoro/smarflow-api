@@ -10,11 +10,12 @@ Projeto criado com foco em **aprendizado prático**, organização em camadas e 
 
 * Cadastro de lançamentos financeiros (receita/despesa)
 * Listagem de todos os lançamentos
+* Exclusão de lançamentos por ID
 * Geração de resumo financeiro:
 
-    * Total de receitas
-    * Total de despesas
-    * Saldo
+  * Total de receitas
+  * Total de despesas
+  * Saldo
 * Documentação interativa com Swagger
 
 ---
@@ -40,6 +41,18 @@ Exemplo de payload:
 ### Listar lançamentos
 
 **GET** `/transactions`
+
+---
+
+### Excluir lançamento por ID
+
+**DELETE** `/transactions/{id}`
+
+Exemplo:
+
+```
+DELETE /transactions/0a5912a4-efc5-4748-a63f-72a615b6d4d0
+```
 
 ---
 
@@ -116,7 +129,7 @@ mvnw.cmd spring-boot:run
 
 ## Próximos passos planejados
 
-* Update e delete de lançamentos por ID
+* Update de lançamentos por ID
 * Validações de entrada
 * Persistência com banco de dados
 * Filtros e paginação
