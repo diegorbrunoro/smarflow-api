@@ -46,4 +46,8 @@ public class TransactionService {
         return s;
     }
 
+    public boolean deleteById(UUID id) {
+        return transactions.removeIf(t -> t.getId().equals(id));
+    }
+
 }
