@@ -168,6 +168,31 @@ Resposta:
 
 ---
 
+
+## Testes automatizados
+
+O projeto conta com **testes automatizados de integração** para os principais endpoints da API, utilizando:
+
+* **JUnit 5**
+* **Spring Boot Test**
+* **MockMvc**
+
+Os testes cobrem:
+* Criação de lançamentos válidos (`POST /transactions`)
+* Validação e rejeição de payloads inválidos (HTTP 400)
+* Cálculo correto do resumo financeiro (`GET /summary`)
+* Integração entre camada de controller e service
+
+Para executar os testes:
+
+```bash
+./mvnw test
+```
+No Windows:
+```bash
+mvnw.cmd test
+```
+---
 ## Documentação (Swagger)
 
 Com a aplicação em execução, a documentação interativa pode ser acessada em:
