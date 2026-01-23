@@ -256,4 +256,5 @@ mvnw.cmd spring-boot:run
 
 ### Próximo passo imediato (desenvolvimento)
 
-👉 Implementar **testes automatizados** para os principais endpoints (`POST` e `GET`), garantindo estabilidade e regressão controlada.
+👉 Implementar persistência com **JPA** (H2 em memória no começo), mantendo os testes como garantia de regressão.
+
