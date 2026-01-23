@@ -1,8 +1,8 @@
 # Smartflow API
 
-API REST para controle de lançamentos financeiros (**receitas e despesas**), desenvolvida em **Java 17** com **Spring Boot**, com documentação automática via **Swagger**.
+API REST para controle de lançamentos financeiros (**receitas e despesas**), desenvolvida em **Java 17** com **Spring Boot**, com documentação automática via **Swagger (OpenAPI)**.
 
-Projeto criado com foco em **aprendizado prático**, organização em camadas e evolução incremental para portfólio.
+Projeto criado com foco em **aprendizado prático de backend**, organização em camadas e **evolução incremental para portfólio**.
 
 ---
 
@@ -13,15 +13,11 @@ Projeto criado com foco em **aprendizado prático**, organização em camadas e 
 * Atualização de lançamentos por ID
 * Exclusão de lançamentos por ID
 * Geração de resumo financeiro:
-
   * Total de receitas
   * Total de despesas
   * Saldo
-* Validação de entrada (Bean Validation):
-
-  * `type` obrigatório
-  * `description` obrigatório (não pode ser vazio)
-  * `amount` obrigatório e positivo
+* Validação de entrada com **Bean Validation**
+* Tratamento global de erros de validação (HTTP 400 padronizado)
 * Documentação interativa com Swagger
 
 ---
@@ -100,13 +96,13 @@ Resposta:
 
 ---
 
-## Validação de entrada
+## Validação de entrada e tratamento de erros
 
-A API utiliza **Bean Validation** para garantir consistência dos dados.
+A API utiliza **Bean Validation** para garantir a consistência dos dados de entrada.
 
-Quando o payload é inválido, a API retorna **HTTP 400 (Bad Request)**.
+Quando o payload é inválido, a API retorna **HTTP 400 (Bad Request)** com um JSON padronizado, contendo os campos inválidos e suas respectivas mensagens de erro.
 
-Exemplo inválido:
+Exemplo de payload inválido:
 
 ```json
 {
@@ -116,11 +112,25 @@ Exemplo inválido:
 }
 ```
 
+Exemplo de resposta:
+
+```json
+{
+  "status": 400,
+  "error": "Validation failed",
+  "fields": {
+    "description": "não deve estar em branco",
+    "amount": "deve ser maior que 0",
+    "type": "não deve ser nulo"
+  }
+}
+```
+
 ---
 
 ## Documentação (Swagger)
 
-Com a aplicação rodando, acesse:
+Com a aplicação em execução, acesse:
 
 ```
 http://localhost:8080/swagger-ui/index.html
@@ -163,15 +173,22 @@ mvnw.cmd spring-boot:run
 
 ## Observações
 
-* Os dados são armazenados **em memória** (não há banco de dados nesta versão).
-* O projeto está em evolução e novas funcionalidades serão adicionadas gradualmente.
-* O objetivo é aprendizado e construção de portfólio backend em Java.
+* Os dados são armazenados **em memória** (sem banco de dados nesta versão).
+* O projeto está sendo desenvolvido de forma incremental, com commits pequenos e evolutivos.
+* O objetivo é aprendizado prático e construção de portfólio backend em Java.
 
 ---
 
 ## Próximos passos planejados
 
-* Melhorar mensagens de erro da validação (handler global)
-* Persistência com banco de dados
-* Filtros e paginação
+* Introdução de DTOs (separação entre contrato da API e modelo de domínio)
+* Tratamento de erros de recurso não encontrado (HTTP 404)
+* Persistência com banco de dados (JPA)
 * Paginação e ordenação de resultados
+* Testes automatizados
+
+---
+
+### Próximo passo imediato (desenvolvimento)
+
+👉 Introduzir **DTOs** (`TransactionRequest` e `TransactionResponse`) para tornar o contrato da API mais estável e desacoplado do modelo interno.
