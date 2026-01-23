@@ -17,6 +17,11 @@ Projeto criado com foco em **aprendizado prático**, organização em camadas e 
   * Total de receitas
   * Total de despesas
   * Saldo
+* Validação de entrada (Bean Validation):
+
+  * `type` obrigatório
+  * `description` obrigatório (não pode ser vazio)
+  * `amount` obrigatório e positivo
 * Documentação interativa com Swagger
 
 ---
@@ -95,6 +100,24 @@ Resposta:
 
 ---
 
+## Validação de entrada
+
+A API utiliza **Bean Validation** para garantir consistência dos dados.
+
+Quando o payload é inválido, a API retorna **HTTP 400 (Bad Request)**.
+
+Exemplo inválido:
+
+```json
+{
+  "type": "EXPENSE",
+  "description": "",
+  "amount": -1
+}
+```
+
+---
+
 ## Documentação (Swagger)
 
 Com a aplicação rodando, acesse:
@@ -131,7 +154,8 @@ mvnw.cmd spring-boot:run
 * Java 17
 * Spring Boot
 * Spring Web
-* Swagger / OpenAPI (springdoc)
+* Bean Validation (`spring-boot-starter-validation`)
+* Swagger / OpenAPI (`springdoc`)
 * Maven
 * Git / GitHub
 
@@ -141,11 +165,13 @@ mvnw.cmd spring-boot:run
 
 * Os dados são armazenados **em memória** (não há banco de dados nesta versão).
 * O projeto está em evolução e novas funcionalidades serão adicionadas gradualmente.
+* O objetivo é aprendizado e construção de portfólio backend em Java.
 
 ---
 
 ## Próximos passos planejados
 
-* Validações de entrada
+* Melhorar mensagens de erro da validação (handler global)
 * Persistência com banco de dados
 * Filtros e paginação
+* Paginação e ordenação de resultados

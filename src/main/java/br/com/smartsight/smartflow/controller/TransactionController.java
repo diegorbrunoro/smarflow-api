@@ -4,6 +4,8 @@ import br.com.smartsight.smartflow.model.Summary;
 import br.com.smartsight.smartflow.model.Transaction;
 import br.com.smartsight.smartflow.service.TransactionService;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+
 
 
 
@@ -21,7 +23,7 @@ public class TransactionController {
     }
 
     @PostMapping("/transactions")
-    public Transaction create(@RequestBody Transaction transaction) {
+    public Transaction create(@Valid @RequestBody Transaction transaction) {
         return service.add(transaction);
     }
 
@@ -39,7 +41,7 @@ public class TransactionController {
     }
 
     @PutMapping("/transactions/{id}")
-    public Transaction update(@PathVariable String id, @RequestBody Transaction transaction) {
+    public Transaction update(@PathVariable String id, @Valid @RequestBody Transaction transaction) {
         return service.update(java.util.UUID.fromString(id), transaction);
     }
 
