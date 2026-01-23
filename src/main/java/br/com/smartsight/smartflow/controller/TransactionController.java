@@ -4,8 +4,7 @@ import br.com.smartsight.smartflow.model.Summary;
 import br.com.smartsight.smartflow.model.Transaction;
 import br.com.smartsight.smartflow.service.TransactionService;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+
 
 
 
@@ -37,6 +36,11 @@ public class TransactionController {
     @DeleteMapping("/transactions/{id}")
     public void delete(@PathVariable String id) {
         service.deleteById(java.util.UUID.fromString(id));
+    }
+
+    @PutMapping("/transactions/{id}")
+    public Transaction update(@PathVariable String id, @RequestBody Transaction transaction) {
+        return service.update(java.util.UUID.fromString(id), transaction);
     }
 
 

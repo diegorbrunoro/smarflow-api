@@ -50,4 +50,17 @@ public class TransactionService {
         return transactions.removeIf(t -> t.getId().equals(id));
     }
 
+    public Transaction update(UUID id, Transaction updated) {
+        for (Transaction t : transactions) {
+            if (t.getId().equals(id)) {
+                t.setDescription(updated.getDescription());
+                t.setAmount(updated.getAmount());
+                t.setType(updated.getType());
+                return t;
+            }
+        }
+        return null;
+    }
+
+
 }

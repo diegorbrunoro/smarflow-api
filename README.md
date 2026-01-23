@@ -10,6 +10,7 @@ Projeto criado com foco em **aprendizado prático**, organização em camadas e 
 
 * Cadastro de lançamentos financeiros (receita/despesa)
 * Listagem de todos os lançamentos
+* Atualização de lançamentos por ID
 * Exclusão de lançamentos por ID
 * Geração de resumo financeiro:
 
@@ -41,6 +42,22 @@ Exemplo de payload:
 ### Listar lançamentos
 
 **GET** `/transactions`
+
+---
+
+### Atualizar lançamento por ID
+
+**PUT** `/transactions/{id}`
+
+Exemplo de payload:
+
+```json
+{
+  "type": "EXPENSE",
+  "description": "Nubank (ajustado)",
+  "amount": 1500.00
+}
+```
 
 ---
 
@@ -129,7 +146,6 @@ mvnw.cmd spring-boot:run
 
 ## Próximos passos planejados
 
-* Update de lançamentos por ID
 * Validações de entrada
 * Persistência com banco de dados
 * Filtros e paginação
