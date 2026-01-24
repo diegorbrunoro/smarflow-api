@@ -1,25 +1,26 @@
 # Smartflow API
 
-API REST para controle de lançamentos financeiros (**receitas e despesas**), desenvolvida em **Java 17** com **Spring Boot**, com documentação automática via **Swagger (OpenAPI)**.
+API REST para controle de lançamentos financeiros (receitas e despesas), desenvolvida em Java 17 com Spring Boot, com documentação automática via Swagger (OpenAPI).
 
-Este projeto foi criado com foco em **aprendizado prático de backend**, aplicando boas práticas iniciais como organização em camadas, validação de entrada, tratamento de erros, uso de DTOs e evolução incremental para **portfólio profissional**.
+Este projeto foi criado com foco em aprendizado prático de backend Java, aplicando boas práticas como organização em camadas, persistência real, validação de entrada, tratamento de erros, uso de DTOs e evolução incremental para portfólio profissional.
 
 ---
 
 ## Funcionalidades atuais
 
-* Cadastro de lançamentos financeiros (receita/despesa)
-* Listagem de todos os lançamentos
-* Atualização de lançamentos por ID
-* Exclusão de lançamentos por ID
-* Geração de resumo financeiro:
-  * Total de receitas
-  * Total de despesas
-  * Saldo
-* Validação de entrada com **Bean Validation**
-* Tratamento global de erros de validação (HTTP 400 padronizado)
-* Uso de **DTOs de entrada e saída** para desacoplar o contrato da API do modelo interno
-* Documentação interativa com Swagger
+- Cadastro de lançamentos financeiros (receita/despesa)
+- Listagem de todos os lançamentos
+- Atualização de lançamentos por ID
+- Exclusão de lançamentos por ID
+- Geração de resumo financeiro:
+  - Total de receitas
+  - Total de despesas
+  - Saldo
+- Validação de entrada com Bean Validation
+- Tratamento global de erros de validação (HTTP 400 padronizado)
+- Uso de DTOs de entrada e saída
+- Persistência real com banco relacional
+- Documentação interativa com Swagger
 
 ---
 
@@ -27,23 +28,26 @@ Este projeto foi criado com foco em **aprendizado prático de backend**, aplican
 
 O projeto segue uma organização simples e didática em camadas:
 
-* **controller**  
-  Responsável pelos endpoints REST e orquestração das requisições
+- controller
+  Endpoints REST e orquestração das requisições
 
-* **controller.dto**  
-  Objetos de transferência de dados (DTOs) que definem o contrato de entrada e saída da API
+- controller.dto
+  DTOs de entrada e saída (contrato da API desacoplado do modelo)
 
-* **service**  
-  Contém a lógica de negócio e regras de processamento
+- service
+  Regras de negócio e validações de domínio
 
-* **model**  
-  Entidades de domínio e enums internos da aplicação
+- model
+  Entidades JPA e enums da aplicação
 
-* **repository**  
-  Camada de acesso a dados utilizando **Spring Data JPA**
+- repository
+  Camada de acesso a dados com Spring Data JPA
 
-* **controller.ApiExceptionHandler**  
-  Handler global para tratamento de erros de validação
+- config
+  Configurações globais (ex.: CORS)
+
+- controller.ApiExceptionHandler
+  Tratamento global de erros de validação
 
 ---
 
@@ -51,18 +55,16 @@ O projeto segue uma organização simples e didática em camadas:
 
 ### Criar lançamento
 
-POST `/transactions`
+POST /transactions
 
-Payload (DTO de entrada):
-
+Payload (DTO de entrada) - exemplo:
 {
 "type": "EXPENSE",
 "description": "Nubank",
 "amount": 1354.27
 }
 
-Resposta (DTO de saída):
-
+Resposta (DTO de saída) - exemplo:
 {
 "id": 1,
 "type": "EXPENSE",
@@ -71,24 +73,23 @@ Resposta (DTO de saída):
 }
 
 Validações aplicadas:
-* type obrigatório
-* description obrigatório e não vazio
-* amount obrigatório e maior que zero
+- type obrigatório
+- description obrigatório e não vazio
+- amount obrigatório e maior que zero
 
 ---
 
 ### Listar lançamentos
 
-GET `/transactions`
+GET /transactions
 
 ---
 
 ### Atualizar lançamento por ID
 
-PUT `/transactions/{id}`
+PUT /transactions/{id}
 
-Exemplo de payload:
-
+Payload - exemplo:
 {
 "type": "EXPENSE",
 "description": "Nubank (ajustado)",
@@ -99,20 +100,15 @@ Exemplo de payload:
 
 ### Excluir lançamento por ID
 
-DELETE `/transactions/{id}`
-
-Exemplo:
-
-DELETE /transactions/1
+DELETE /transactions/{id}
 
 ---
 
 ### Resumo financeiro
 
-GET `/summary`
+GET /summary
 
-Resposta:
-
+Resposta - exemplo:
 {
 "totalIncome": 5000,
 "totalExpense": 1354.27,
@@ -121,30 +117,20 @@ Resposta:
 
 ---
 
-### Health check
-
-GET `/health`
-
-Endpoint simples para verificação de disponibilidade da aplicação.
-
----
-
 ## Validação de entrada e tratamento de erros
 
-A API utiliza **Bean Validation** para garantir a consistência dos dados enviados.
+A API utiliza Bean Validation para garantir consistência dos dados.
 
-Quando o payload é inválido, a API retorna **HTTP 400 (Bad Request)** com um JSON padronizado contendo os campos inválidos e suas respectivas mensagens.
+Quando o payload é inválido, a API retorna HTTP 400 com um JSON padronizado.
 
 Exemplo de payload inválido:
-
 {
 "type": "EXPENSE",
 "description": "",
 "amount": -1
 }
 
-Resposta:
-
+Resposta - exemplo:
 {
 "status": 400,
 "error": "Validation failed",
@@ -157,113 +143,124 @@ Resposta:
 
 ---
 
+## Persistência de dados
+
+A aplicação utiliza persistência real com banco relacional, baseada em Spring Data JPA.
+
+### Ambientes e perfis
+
+- default (application.properties)
+  Banco H2 em memória
+  Usado para testes automatizados e simplicidade local
+
+- dev (application-dev.yml)
+  Banco PostgreSQL, executado via Docker Compose
+
+A troca de banco ocorre sem alteração nos endpoints ou no contrato da API, apenas por configuração de perfil.
+
+### Características
+
+- Spring Data JPA
+- PostgreSQL 16 (dev)
+- H2 em memória (test / default)
+- IDs gerados automaticamente
+- Enum persistido como VARCHAR
+- Regras de negócio na camada de service
+
+---
+
+## Banco de dados (PostgreSQL via Docker)
+
+Subir o banco PostgreSQL:
+docker compose up -d
+
+Conectar ao banco:
+docker exec -it smartflow-postgres psql -U smartflow -d smartflow
+
+---
+
+## Execução da aplicação
+
+### Local (perfil dev)
+
+Linux/macOS:
+SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
+
+Windows (PowerShell):
+$env:SPRING_PROFILES_ACTIVE="dev"; .\mvnw spring-boot:run
+
+---
+
 ## Testes automatizados
 
-O projeto conta com **testes automatizados de integração** para os principais endpoints da API, utilizando:
+Testes de integração com:
+- JUnit 5
+- Spring Boot Test
+- MockMvc
 
-* JUnit 5
-* Spring Boot Test
-* MockMvc
+Cobertura:
+- POST /transactions
+- Validações (HTTP 400)
+- GET /summary
+- Integração controller → service → repository
 
-Os testes cobrem:
-* Criação de lançamentos válidos (POST /transactions)
-* Validação e rejeição de payloads inválidos (HTTP 400)
-* Cálculo correto do resumo financeiro (GET /summary)
-* Integração entre camada de controller e service
-* Persistência real com banco em memória
-
-Para executar os testes:
-
+Executar:
 ./mvnw test
 
 No Windows:
-
 mvnw.cmd test
 
 ---
 
-## Persistência de dados
-
-A aplicação utiliza **persistência real de dados**, implementada com **Spring Data JPA** e banco **H2 em memória**, mantendo **zero fricção** para desenvolvimento local e testes automatizados.
-
-A mudança foi realizada de forma **transparente**, sem alteração nos endpoints ou no contrato da API.
-
-### Características da persistência
-
-* Spring Data JPA
-* Banco H2 em memória (ativo apenas durante a execução)
-* IDs gerados automaticamente pelo banco (Long)
-* Mapeamento JPA com:
-  * @Entity
-  * @Id + @GeneratedValue
-  * @Enumerated(EnumType.STRING)
-* Regras de negócio mantidas na camada de service
-* Testes de integração sem uso de mocks de repositório
-
-### Console do H2
-
-Com a aplicação em execução, o console do H2 pode ser acessado em:
-
-http://localhost:8080/h2-console
-
-Configuração padrão:
-* JDBC URL: jdbc:h2:mem:smartflow-db
-* User: sa
-* Password: (vazio)
-
----
-
-## Execução com Docker
-
-O projeto pode ser executado via Docker, sem necessidade de Java instalado localmente.
+## Docker (aplicação)
 
 Build da imagem:
-
 docker build -t smartflow:local .
 
-Executar o container:
-
-docker run --name smartflow -p 8080:8080 smartflow:local
+Executar:
+docker run -p 8080:8080 smartflow:local
 
 ---
 
 ## Documentação (Swagger)
 
-Com a aplicação em execução, a documentação interativa pode ser acessada em:
-
+Disponível em:
 http://localhost:8080/swagger-ui/index.html
 
 ---
 
 ## Tecnologias utilizadas
 
-* Java 17
-* Spring Boot
-* Spring Web
-* Spring Data JPA
-* Bean Validation
-* H2 Database
-* Swagger / OpenAPI
-* Maven
-* Docker
-* Git / GitHub
+- Java 17
+- Spring Boot 3
+- Spring Web
+- Spring Data JPA
+- Bean Validation
+- PostgreSQL
+- H2 Database
+- Swagger / OpenAPI
+- Maven
+- Docker / Docker Compose
+- Git / GitHub
 
 ---
 
 ## Observações
 
-* O banco H2 é volátil (dados são perdidos ao reiniciar a aplicação)
-* O projeto é evoluído de forma incremental, com commits pequenos e bem definidos
-* Foco em aprendizado prático e construção de portfólio backend Java
+- Persistência real já implementada
+- Separação por perfis
+- Código evoluído de forma incremental
+- Commits pequenos e objetivos
+
 
 ---
 
 ## Próximos passos planejados
 
-* Migração para PostgreSQL
-* Versionamento de schema com Flyway
-* Separação de perfis (dev, test, prod)
-* Paginação e ordenação com Spring Data
-* Tratamento de erros HTTP 404
-* Autenticação e autorização (JWT)
-* Consumo da API por frontend web e aplicativo mobile
+- Versionamento de schema com Flyway
+- Tratamento de erros HTTP 404
+- Paginação e ordenação
+- Spring Security + JWT
+- Actuator (health, metrics)
+- CI/CD (GitHub Actions)
+- Consumo da API por frontend web e mobile
