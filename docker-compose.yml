@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: smartflow-postgres
+    environment:
+      POSTGRES_DB: smartflow
+      POSTGRES_USER: smartflow
+      POSTGRES_PASSWORD: smartflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - smartflow_pgdata:/var/lib/postgresql/data
+
+volumes:
+  smartflow_pgdata:
