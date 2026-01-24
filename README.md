@@ -336,6 +336,51 @@ Adicionar à lista:
 * Os dados são armazenados em **banco H2 em memória**, utilizando **Spring Data JPA**, com foco em desenvolvimento e testes locais.
 
 ---
+---
+
+## Persistência de dados
+
+A aplicação passou a utilizar **persistência real de dados**, implementada com **Spring Data JPA** e banco **H2 em memória**, mantendo **zero fricção** para desenvolvimento local e testes automatizados.
+
+A mudança foi realizada de forma **transparente**, sem alteração nos endpoints ou no contrato da API.
+
+### Características da persistência
+
+* Persistência implementada com **Spring Data JPA**
+* Banco **H2 em memória** (ativo apenas enquanto a aplicação está em execução)
+* IDs gerados automaticamente pelo banco (`Long`)
+* Mapeamento JPA utilizando:
+  * `@Entity`
+  * `@Id` + `@GeneratedValue`
+  * `@Enumerated(EnumType.STRING)`
+* Regras de negócio preservadas na camada de service
+* Testes de integração continuam passando, sem uso de mocks de repositório
+
+### Console do H2
+
+Com a aplicação em execução, o console do H2 pode ser acessado em:
+
+http://localhost:8080/h2-console
+
+
+Configuração padrão:
+* JDBC URL: `jdbc:h2:mem:smartflow-db`
+* User: `sa`
+* Password: *(vazio)*
+
+---
+
+## Execução com Docker
+
+O projeto pode ser executado via **Docker**, permitindo ambiente consistente e facilitando o deploy em servidores (VPS).
+
+### Build da imagem
+
+Na raiz do projeto:
+
+```bash
+docker build -t smartflow:local .
+```
 
 ## Próximos passos planejados (atualização)
 
@@ -345,5 +390,4 @@ Adicionar à lista:
 * Paginação e ordenação com Spring Data
 * Queries agregadas com JPA
 
----
 
