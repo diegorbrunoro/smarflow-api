@@ -39,6 +39,9 @@ O projeto segue uma organização simples e didática em camadas:
 * **model**  
   Entidades de domínio e enums internos da aplicação
 
+* **repository**  
+  Camada de acesso a dados utilizando **Spring Data JPA**
+
 * **controller.ApiExceptionHandler**  
   Handler global para tratamento de erros de validação
 
@@ -48,89 +51,79 @@ O projeto segue uma organização simples e didática em camadas:
 
 ### Criar lançamento
 
-**POST** `/transactions`
+POST `/transactions`
 
 Payload (DTO de entrada):
 
-```json
 {
-  "type": "EXPENSE",
-  "description": "Nubank",
-  "amount": 1354.27
+"type": "EXPENSE",
+"description": "Nubank",
+"amount": 1354.27
 }
-```
 
 Resposta (DTO de saída):
 
-```json
 {
-  "id": "a3c9b8b2-9e2f-4c33-9f2b-0a5a8c7b1c12",
-  "type": "EXPENSE",
-  "description": "Nubank",
-  "amount": 1354.27
+"id": 1,
+"type": "EXPENSE",
+"description": "Nubank",
+"amount": 1354.27
 }
-```
 
 Validações aplicadas:
-* `type` obrigatório
-* `description` obrigatório e não vazio
-* `amount` obrigatório e maior que zero
+* type obrigatório
+* description obrigatório e não vazio
+* amount obrigatório e maior que zero
 
 ---
 
 ### Listar lançamentos
 
-**GET** `/transactions`
+GET `/transactions`
 
 ---
 
 ### Atualizar lançamento por ID
 
-**PUT** `/transactions/{id}`
+PUT `/transactions/{id}`
 
 Exemplo de payload:
 
-```json
 {
-  "type": "EXPENSE",
-  "description": "Nubank (ajustado)",
-  "amount": 1500.00
+"type": "EXPENSE",
+"description": "Nubank (ajustado)",
+"amount": 1500.00
 }
-```
 
 ---
 
 ### Excluir lançamento por ID
 
-**DELETE** `/transactions/{id}`
+DELETE `/transactions/{id}`
 
 Exemplo:
 
-```
-DELETE /transactions/0a5912a4-efc5-4748-a63f-72a615b6d4d0
-```
+DELETE /transactions/1
 
 ---
 
 ### Resumo financeiro
 
-**GET** `/summary`
+GET `/summary`
 
 Resposta:
 
-```json
 {
-  "totalIncome": 5000,
-  "totalExpense": 1354.27,
-  "balance": 3645.73
+"totalIncome": 5000,
+"totalExpense": 1354.27,
+"balance": 3645.73
 }
-```
 
 ---
 
 ### Health check
 
-**GET** `/health`
+GET `/health`
 
 Endpoint simples para verificação de disponibilidade da aplicação.
 
@@ -144,83 +137,101 @@ Quando o payload é inválido, a API retorna **HTTP 400 (Bad Request)** com um J
 
 Exemplo de payload inválido:
 
-```json
 {
-  "type": "EXPENSE",
-  "description": "",
-  "amount": -1
+"type": "EXPENSE",
+"description": "",
+"amount": -1
 }
-```
 
 Resposta:
 
-```json
 {
-  "status": 400,
-  "error": "Validation failed",
-  "fields": {
-    "description": "não deve estar em branco",
-    "amount": "deve ser maior que 0",
-    "type": "não deve ser nulo"
-  }
+"status": 400,
+"error": "Validation failed",
+"fields": {
+"description": "não deve estar em branco",
+"amount": "deve ser maior que 0",
+"type": "não deve ser nulo"
 }
-```
+}
 
 ---
-
 
 ## Testes automatizados
 
 O projeto conta com **testes automatizados de integração** para os principais endpoints da API, utilizando:
 
-* **JUnit 5**
-* **Spring Boot Test**
-* **MockMvc**
+* JUnit 5
+* Spring Boot Test
+* MockMvc
 
 Os testes cobrem:
-* Criação de lançamentos válidos (`POST /transactions`)
+* Criação de lançamentos válidos (POST /transactions)
 * Validação e rejeição de payloads inválidos (HTTP 400)
-* Cálculo correto do resumo financeiro (`GET /summary`)
+* Cálculo correto do resumo financeiro (GET /summary)
 * Integração entre camada de controller e service
+* Persistência real com banco em memória
 
 Para executar os testes:
 
-```bash
 ./mvnw test
-```
+
 No Windows:
-```bash
+
 mvnw.cmd test
-```
+
 ---
+
+## Persistência de dados
+
+A aplicação utiliza **persistência real de dados**, implementada com **Spring Data JPA** e banco **H2 em memória**, mantendo **zero fricção** para desenvolvimento local e testes automatizados.
+
+A mudança foi realizada de forma **transparente**, sem alteração nos endpoints ou no contrato da API.
+
+### Características da persistência
+
+* Spring Data JPA
+* Banco H2 em memória (ativo apenas durante a execução)
+* IDs gerados automaticamente pelo banco (Long)
+* Mapeamento JPA com:
+  * @Entity
+  * @Id + @GeneratedValue
+  * @Enumerated(EnumType.STRING)
+* Regras de negócio mantidas na camada de service
+* Testes de integração sem uso de mocks de repositório
+
+### Console do H2
+
+Com a aplicação em execução, o console do H2 pode ser acessado em:
+
+http://localhost:8080/h2-console
+
+Configuração padrão:
+* JDBC URL: jdbc:h2:mem:smartflow-db
+* User: sa
+* Password: (vazio)
+
+---
+
+## Execução com Docker
+
+O projeto pode ser executado via Docker, sem necessidade de Java instalado localmente.
+
+Build da imagem:
+
+docker build -t smartflow:local .
+
+Executar o container:
+
+docker run --name smartflow -p 8080:8080 smartflow:local
+
+---
+
 ## Documentação (Swagger)
 
 Com a aplicação em execução, a documentação interativa pode ser acessada em:
 
-```
 http://localhost:8080/swagger-ui/index.html
-```
-
----
-
-## Como executar o projeto
-
-### Pré-requisitos
-
-* Java 17 ou superior
-* Git
-
-### Executar localmente
-
-```bash
-./mvnw spring-boot:run
-```
-
-No Windows:
-
-```powershell
-mvnw.cmd spring-boot:run
-```
 
 ---
 
@@ -229,165 +240,30 @@ mvnw.cmd spring-boot:run
 * Java 17
 * Spring Boot
 * Spring Web
-* Bean Validation (`spring-boot-starter-validation`)
-* Swagger / OpenAPI (`springdoc-openapi`)
+* Spring Data JPA
+* Bean Validation
+* H2 Database
+* Swagger / OpenAPI
 * Maven
+* Docker
 * Git / GitHub
 
 ---
 
 ## Observações
 
-* Os dados são armazenados **em memória** (sem banco de dados nesta versão).
-* O projeto é evoluído de forma incremental, com commits pequenos e bem definidos.
-* O foco principal é aprendizado prático e construção de um portfólio sólido em backend Java.
+* O banco H2 é volátil (dados são perdidos ao reiniciar a aplicação)
+* O projeto é evoluído de forma incremental, com commits pequenos e bem definidos
+* Foco em aprendizado prático e construção de portfólio backend Java
 
 ---
 
 ## Próximos passos planejados
 
-* Aplicar DTOs de saída também nos endpoints de listagem e atualização
-* Tratamento de erros de recurso não encontrado (HTTP 404)
-* Criação de **camada de testes automatizados** (JUnit e MockMvc)
-* Persistência com banco de dados (JPA)
-* Paginação e ordenação de resultados
-
----
-
-
-## Persistência de dados
-
-A aplicação passou a utilizar **persistência real de dados**, implementada com **Spring Data JPA** e banco **H2 em memória**, mantendo **zero fricção** para desenvolvimento local e testes automatizados.
-
-A mudança foi realizada de forma **transparente**, sem alteração nos endpoints ou no contrato da API.
-
-### Características da persistência
-
-* Persistência implementada com **Spring Data JPA**
-* Banco **H2 em memória** (ativo apenas enquanto a aplicação está em execução)
-* IDs gerados automaticamente pelo banco (`Long`)
-* Mapeamento JPA utilizando:
-  * `@Entity`
-  * `@Id` + `@GeneratedValue`
-  * `@Enumerated(EnumType.STRING)`
-* Regras de negócio preservadas na camada de service
-* Testes de integração continuam passando, sem uso de mocks de repositório
-
-### Console do H2
-
-Com a aplicação em execução, o console do H2 pode ser acessado em:
-
-
----
-
-## Persistência de dados
-
-A aplicação passou a utilizar **persistência real de dados**, implementada com **Spring Data JPA** e banco **H2 em memória**, mantendo **zero fricção** para desenvolvimento local e testes automatizados.
-
-A mudança foi realizada de forma **transparente**, sem alteração nos endpoints ou no contrato da API.
-
-### Características da persistência
-
-* Persistência implementada com **Spring Data JPA**
-* Banco **H2 em memória** (ativo apenas enquanto a aplicação está em execução)
-* IDs gerados automaticamente pelo banco (`Long`)
-* Mapeamento JPA utilizando:
-  * `@Entity`
-  * `@Id` + `@GeneratedValue`
-  * `@Enumerated(EnumType.STRING)`
-* Regras de negócio preservadas na camada de service
-* Testes de integração continuam passando, sem uso de mocks de repositório
-
-### Console do H2
-
-Com a aplicação em execução, o console do H2 pode ser acessado em:
-
-```bash
-http://localhost:8080/h2-console
-```
-
-Configuração padrão:
-* JDBC URL: `jdbc:h2:mem:smartflow-db`
-* User: `sa`
-* Password: *(vazio)*
-
----
-
-## Arquitetura (atualização)
-
-O projeto passou a incluir a camada:
-
-* **repository**  
-  Interfaces de acesso a dados utilizando **Spring Data JPA**
-
----
-
-## Tecnologias utilizadas (atualização)
-
-Adicionar à lista:
-
-* Spring Data JPA
-* H2 Database (em memória)
-
----
-
-## Observações (atualização)
-
-* Os dados são armazenados em **banco H2 em memória**, utilizando **Spring Data JPA**, com foco em desenvolvimento e testes locais.
-
----
----
-
-## Persistência de dados
-
-A aplicação passou a utilizar **persistência real de dados**, implementada com **Spring Data JPA** e banco **H2 em memória**, mantendo **zero fricção** para desenvolvimento local e testes automatizados.
-
-A mudança foi realizada de forma **transparente**, sem alteração nos endpoints ou no contrato da API.
-
-### Características da persistência
-
-* Persistência implementada com **Spring Data JPA**
-* Banco **H2 em memória** (ativo apenas enquanto a aplicação está em execução)
-* IDs gerados automaticamente pelo banco (`Long`)
-* Mapeamento JPA utilizando:
-  * `@Entity`
-  * `@Id` + `@GeneratedValue`
-  * `@Enumerated(EnumType.STRING)`
-* Regras de negócio preservadas na camada de service
-* Testes de integração continuam passando, sem uso de mocks de repositório
-
-### Console do H2
-
-Com a aplicação em execução, o console do H2 pode ser acessado em:
-
-http://localhost:8080/h2-console
-
-
-Configuração padrão:
-* JDBC URL: `jdbc:h2:mem:smartflow-db`
-* User: `sa`
-* Password: *(vazio)*
-
----
-
-## Execução com Docker
-
-O projeto pode ser executado via **Docker**, permitindo ambiente consistente e facilitando o deploy em servidores (VPS).
-
-### Build da imagem
-
-Na raiz do projeto:
-
-```bash
-docker build -t smartflow:local .
-```
-
-## Próximos passos planejados (atualização)
-
-* Migração para **PostgreSQL**
-* Versionamento de schema com **Flyway**
-* Separação de perfis (`dev`, `test`, `prod`)
+* Migração para PostgreSQL
+* Versionamento de schema com Flyway
+* Separação de perfis (dev, test, prod)
 * Paginação e ordenação com Spring Data
-* Queries agregadas com JPA
-
-
+* Tratamento de erros HTTP 404
+* Autenticação e autorização (JWT)
+* Consumo da API por frontend web e aplicativo mobile
